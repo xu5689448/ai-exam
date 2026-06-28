@@ -178,6 +178,12 @@ body {
   display: flex; gap: 8px; flex-wrap: wrap;
   margin-bottom: 20px;
   justify-content: center;
+  position: sticky;
+  top: 56px;
+  z-index: 50;
+  background: var(--bg);
+  padding: 12px 0;
+  border-radius: 0 0 12px 12px;
 }
 .chip {
   background: var(--surface);
@@ -608,6 +614,16 @@ body {
   .home-hero h1 { font-size: 1.3rem; }
   .result-stats { gap: 20px; }
   .judge-row { flex-direction: column; }
+  .chip-bar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    justify-content: flex-start;
+    padding: 12px 8px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .chip-bar::-webkit-scrollbar { display: none; }
+  .chip { flex-shrink: 0; white-space: nowrap; }
 }
 </style>
 </head>
@@ -639,6 +655,7 @@ body {
           <p>期末考试刷题系统</p>
           <div class="badge" id="totalBadge">加载中...</div>
         </div>
+        <div class="chip-bar hidden" id="chipBar"></div>
         <div class="mode-grid">
           <div class="mode-card" onclick="startMode('exam')">
             <div class="icon">📝</div>
@@ -676,7 +693,6 @@ body {
             <p>按章节浏览核心知识点，点击查看详情</p>
           </div>
         </div>
-        <div class="chip-bar hidden" id="chipBar"></div>
       </div>
 
       <!-- Quiz -->
