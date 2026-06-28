@@ -364,7 +364,9 @@ body {
       <span class="header-title">知识卡片 · 人工智能导论</span>
     </div>
     <div class="header-right">
+      <span id="headerUser" style="font-size:.82rem;color:var(--text-secondary);font-weight:500"></span>
       <a href="/" class="back-btn">← 返回刷题</a>
+      <button class="back-btn" onclick="doLogout()">退出</button>
     </div>
   </header>
 
@@ -425,7 +427,17 @@ const CHAPTER_COLORS = {
   '评价指标': '评价指标',
 };
 
+async function doLogout() {
+  await fetch('/api/logout', {method:'POST'});
+  window.location.href = '/login';
+}
+
 (async function init() {
+  try {
+    const u = await fetch('/api/user');
+    const ud = await u.json();
+    document.getElementById('headerUser').textContent = ud.username;
+  } catch(e) {}
   const r = await fetch('/api/cards');
   const data = await r.json();
   allCards = data.cards;

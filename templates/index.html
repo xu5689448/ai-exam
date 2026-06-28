@@ -625,6 +625,8 @@ body {
         <span>✅ <span class="val" id="sCorrect">0</span></span>
         <span>❌ <span class="val" id="sWrong">0</span></span>
       </div>
+      <span id="headerUser" style="font-size:.82rem;color:var(--text-secondary);font-weight:500"></span>
+      <button class="btn btn-ghost" onclick="doLogout()" style="font-size:.8rem;padding:5px 10px">退出</button>
     </div>
   </header>
 
@@ -720,7 +722,17 @@ const EXAM_RULE_MAP = Object.fromEntries(EXAM_RULES.map(rule => [rule.type, rule
   meta = await r.json();
   document.getElementById('totalBadge').textContent = `题库共 ${meta.total} 道题 · 全部题型覆盖`;
   updateHeaderStats();
+  try {
+    const u = await fetch('/api/user');
+    const ud = await u.json();
+    document.getElementById('headerUser').textContent = ud.username;
+  } catch(e) {}
 })();
+
+async function doLogout() {
+  await fetch('/api/logout', {method:'POST'});
+  window.location.href = '/login';
+}
 
 function updateHeaderStats() {
   document.getElementById('sTotal').textContent = meta.stats?.total || 0;

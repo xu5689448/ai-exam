@@ -7,3 +7,5 @@ dist/
 build/
 .env
 *.db
+users.json
+user_state.json
