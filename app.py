@@ -94,9 +94,6 @@ def _save_user_state(state):
         users["users"][username]["state"] = state
         _save_users(users)
 
-# ---------- 用户状态 ----------
-state = _get_user_state()
-
 # ---------- 辅助 ----------
 def q_public(q):
     d = {"id": q["id"], "type": q["type"], "chapter": q["chapter"], "q": q["q"]}
