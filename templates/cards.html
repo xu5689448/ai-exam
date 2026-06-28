@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>知识卡片 · 人工智能导论</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #faf9f7;
+  --bg-secondary: #f5f3ef;
+  --surface: #ffffff;
+  --border: #e5e2dc;
+  --border-light: #ede9e3;
+  --text-primary: #1a1a1a;
+  --text-secondary: #6b6560;
+  --text-tertiary: #9e9892;
+  --accent: #cc785c;
+  --accent-hover: #b8654d;
+  --accent-light: #f5e6df;
+  --green: #4a9e6e;
+  --green-light: #e6f4ec;
+  --green-bg: #f0f9f4;
+  --blue: #5b8fd9;
+  --blue-light: #eaf0f9;
+  --purple: #8b6cc1;
+  --purple-light: #f0ebf8;
+  --yellow: #c5943a;
+  --yellow-light: #fef6e6;
+  --radius: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,.04), 0 1px 2px rgba(0,0,0,.02);
+  --shadow: 0 2px 8px rgba(0,0,0,.05), 0 1px 3px rgba(0,0,0,.03);
+  --shadow-lg: 0 8px 24px rgba(0,0,0,.08), 0 2px 8px rgba(0,0,0,.03);
+  --font: 'Inter', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+  --transition: .2s cubic-bezier(.4,0,.2,1);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { font-size: 16px; }
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text-primary);
+  line-height: 1.65;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+.app { display: flex; flex-direction: column; min-height: 100vh; }
+
+/* Header */
+.header {
+  background: rgba(255,255,255,.88);
+  border-bottom: 1px solid var(--border);
+  padding: 0 24px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  backdrop-filter: blur(12px);
+}
+.header-left { display: flex; align-items: center; gap: 10px; }
+.header-logo {
+  width: 28px; height: 28px;
+  background: linear-gradient(135deg, var(--accent), #d4956e);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-size: 14px; font-weight: 700;
+}
+.header-title { font-size: .95rem; font-weight: 600; }
+.header-right { display: flex; align-items: center; gap: 12px; }
+.back-btn {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 6px 14px;
+  border-radius: 10px;
+  font-size: .82rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: var(--transition);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-secondary);
+  text-decoration: none;
+  font-family: var(--font);
+}
+.back-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+/* Main */
+.main { flex: 1; display: flex; justify-content: center; padding: 24px 16px; }
+.main-inner { width: 100%; max-width: 900px; }
+
+/* Hero */
+.hero { text-align: center; padding: 32px 0 24px; }
+.hero h1 { font-size: 1.5rem; font-weight: 700; margin-bottom: 6px; }
+.hero p { font-size: .88rem; color: var(--text-secondary); }
+.hero .badge {
+  display: inline-block;
+  background: var(--accent-light);
+  color: var(--accent);
+  font-size: .75rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 20px;
+  margin-top: 8px;
+}
+
+/* Chapter filter */
+.chip-bar {
+  display: flex; gap: 8px; flex-wrap: wrap;
+  margin-bottom: 24px;
+  justify-content: center;
+}
+.chip {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: .8rem;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: var(--transition);
+  font-family: var(--font);
+  font-weight: 500;
+}
+.chip:hover, .chip.active {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+/* Card grid */
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+/* Knowledge card */
+.k-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  cursor: pointer;
+  transition: var(--transition);
+  position: relative;
+}
+.k-card:hover {
+  border-color: var(--accent);
+  box-shadow: var(--shadow);
+  transform: translateY(-2px);
+}
+.k-card-header {
+  padding: 16px 18px 12px;
+  border-bottom: 1px solid var(--border-light);
+}
+.k-card-chapter {
+  font-size: .68rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 8px;
+  display: inline-block;
+  margin-bottom: 6px;
+}
+.k-card-chapter.绪论 { background: var(--blue-light); color: var(--blue); }
+.k-card-chapter.人工神经网络 { background: var(--purple-light); color: var(--purple); }
+.k-card-chapter.机器学习 { background: var(--green-light); color: var(--green); }
+.k-card-chapter.感知智能 { background: var(--yellow-light); color: var(--yellow); }
+.k-card-chapter.认知智能 { background: var(--accent-light); color: var(--accent); }
+.k-card-chapter.自然语言处理 { background: #fce4ec; color: #c62828; }
+.k-card-chapter.评价指标 { background: #e0f2f1; color: #00695c; }
+.k-card-title {
+  font-size: .92rem;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--text-primary);
+}
+.k-card-body {
+  padding: 14px 18px 16px;
+}
+.k-card-content {
+  font-size: .82rem;
+  color: var(--text-secondary);
+  line-height: 1.7;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.k-card-footer {
+  padding: 10px 18px;
+  border-top: 1px solid var(--border-light);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.k-card-points {
+  font-size: .72rem;
+  color: var(--accent);
+  font-weight: 600;
+  background: var(--accent-light);
+  padding: 2px 8px;
+  border-radius: 6px;
+}
+.k-card-expand {
+  font-size: .75rem;
+  color: var(--text-tertiary);
+}
+
+/* Modal overlay */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.4);
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  animation: fadeIn .2s ease;
+}
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+.modal-overlay.hidden { display: none; }
+
+/* Modal card */
+.modal-card {
+  background: var(--surface);
+  border-radius: var(--radius-xl);
+  max-width: 640px;
+  width: 100%;
+  max-height: 85vh;
+  overflow-y: auto;
+  box-shadow: var(--shadow-lg);
+  animation: slideUp .25s ease-out;
+}
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.modal-header {
+  padding: 24px 24px 16px;
+  border-bottom: 1px solid var(--border-light);
+  position: sticky;
+  top: 0;
+  background: var(--surface);
+  z-index: 1;
+}
+.modal-header-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.modal-chapter {
+  font-size: .7rem;
+  font-weight: 600;
+  padding: 2px 10px;
+  border-radius: 10px;
+}
+.modal-close {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  border: none;
+  background: var(--bg-secondary);
+  cursor: pointer;
+  font-size: 1.1rem;
+  color: var(--text-secondary);
+  display: flex; align-items: center; justify-content: center;
+  transition: var(--transition);
+}
+.modal-close:hover { background: var(--border); }
+.modal-title {
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.modal-body { padding: 20px 24px 24px; }
+.modal-content {
+  font-size: .9rem;
+  line-height: 1.85;
+  color: var(--text-primary);
+  margin-bottom: 20px;
+  white-space: pre-wrap;
+}
+.modal-divider {
+  border: none;
+  border-top: 1px solid var(--border-light);
+  margin: 16px 0;
+}
+.modal-keypoints-label {
+  font-size: .78rem;
+  font-weight: 600;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  margin-bottom: 8px;
+}
+.modal-keypoints {
+  font-size: .85rem;
+  line-height: 1.75;
+  color: var(--text-secondary);
+  background: var(--accent-light);
+  padding: 12px 16px;
+  border-radius: var(--radius);
+}
+.modal-nav {
+  display: flex;
+  justify-content: space-between;
+  padding: 16px 24px;
+  border-top: 1px solid var(--border-light);
+}
+.modal-nav-btn {
+  padding: 7px 16px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-size: .82rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: var(--transition);
+  font-family: var(--font);
+  color: var(--text-secondary);
+}
+.modal-nav-btn:hover { border-color: var(--accent); color: var(--accent); }
+.modal-nav-btn:disabled { opacity: .35; cursor: default; }
+.modal-nav-btn:disabled:hover { border-color: var(--border); color: var(--text-secondary); }
+.modal-counter {
+  font-size: .8rem;
+  color: var(--text-tertiary);
+  display: flex; align-items: center;
+}
+
+/* Loading */
+.loading { text-align: center; padding: 60px 0; color: var(--text-tertiary); font-size: .9rem; }
+.spinner {
+  width: 28px; height: 28px;
+  border: 3px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin .6s linear infinite;
+  margin: 0 auto 12px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.hidden { display: none !important; }
+
+@media (max-width: 640px) {
+  .card-grid { grid-template-columns: 1fr; }
+  .modal-card { max-height: 90vh; }
+  .hero h1 { font-size: 1.2rem; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="header">
+    <div class="header-left">
+      <div class="header-logo">AI</div>
+      <span class="header-title">知识卡片 · 人工智能导论</span>
+    </div>
+    <div class="header-right">
+      <a href="/" class="back-btn">← 返回刷题</a>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="main-inner">
+      <div class="hero">
+        <h1>📖 知识卡片</h1>
+        <p>按章节浏览核心知识点，点击卡片查看详情</p>
+        <div class="badge" id="totalBadge">加载中...</div>
+      </div>
+
+      <div class="chip-bar" id="chipBar"></div>
+
+      <div id="cardGrid" class="card-grid">
+        <div class="loading"><div class="spinner"></div>加载中...</div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay hidden" id="modal" onclick="closeModal(event)">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <div class="modal-header-top">
+        <span class="modal-chapter" id="modalChapter"></span>
+        <button class="modal-close" onclick="closeModal()">&times;</button>
+      </div>
+      <div class="modal-title" id="modalTitle"></div>
+    </div>
+    <div class="modal-body">
+      <div class="modal-content" id="modalContent"></div>
+      <hr class="modal-divider">
+      <div class="modal-keypoints-label">考点速记</div>
+      <div class="modal-keypoints" id="modalKeyPoints"></div>
+    </div>
+    <div class="modal-nav">
+      <button class="modal-nav-btn" id="prevCard" onclick="navCard(-1)">← 上一张</button>
+      <span class="modal-counter" id="modalCounter"></span>
+      <button class="modal-nav-btn" id="nextCard" onclick="navCard(1)">下一张 →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let allCards = [];
+let filteredCards = [];
+let currentChapter = '';
+let modalIndex = -1;
+
+const CHAPTER_COLORS = {
+  '绪论': '绪论',
+  '人工神经网络': '人工神经网络',
+  '机器学习': '机器学习',
+  '感知智能': '感知智能',
+  '认知智能': '认知智能',
+  '自然语言处理': '自然语言处理',
+  '评价指标': '评价指标',
+};
+
+(async function init() {
+  const r = await fetch('/api/cards');
+  const data = await r.json();
+  allCards = data.cards;
+  filteredCards = allCards;
+  document.getElementById('totalBadge').textContent = `共 ${data.total} 张卡片 · ${data.chapters.length} 个章节`;
+
+  const bar = document.getElementById('chipBar');
+  bar.innerHTML = '';
+  const allChip = document.createElement('button');
+  allChip.className = 'chip active';
+  allChip.textContent = '全部';
+  allChip.onclick = () => filterCards('');
+  bar.appendChild(allChip);
+
+  data.chapters.forEach(ch => {
+    const c = document.createElement('button');
+    c.className = 'chip';
+    c.textContent = ch;
+    c.onclick = () => filterCards(ch);
+    bar.appendChild(c);
+  });
+
+  renderCards();
+})();
+
+function filterCards(chapter) {
+  currentChapter = chapter;
+  document.querySelectorAll('.chip').forEach(c => {
+    c.classList.toggle('active', chapter === '' ? c.textContent === '全部' : c.textContent === chapter);
+  });
+  filteredCards = chapter ? allCards.filter(c => c.chapter === chapter) : allCards;
+  renderCards();
+}
+
+function renderCards() {
+  const grid = document.getElementById('cardGrid');
+  if (!filteredCards.length) {
+    grid.innerHTML = '<div class="loading">该章节暂无卡片</div>';
+    return;
+  }
+  grid.innerHTML = filteredCards.map((card, i) => `
+    <div class="k-card" onclick="openModal(${i})">
+      <div class="k-card-header">
+        <span class="k-card-chapter ${CHAPTER_COLORS[card.chapter] || ''}">${card.chapter}</span>
+        <div class="k-card-title">${card.title}</div>
+      </div>
+      <div class="k-card-body">
+        <div class="k-card-content">${card.content}</div>
+      </div>
+      <div class="k-card-footer">
+        <span class="k-card-points">考点: ${card.key_points.split('、').length} 个</span>
+        <span class="k-card-expand">点击展开 →</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+function openModal(index) {
+  modalIndex = index;
+  const card = filteredCards[index];
+  document.getElementById('modalChapter').textContent = card.chapter;
+  document.getElementById('modalChapter').className = `modal-chapter k-card-chapter ${CHAPTER_COLORS[card.chapter] || ''}`;
+  document.getElementById('modalTitle').textContent = card.title;
+  document.getElementById('modalContent').textContent = card.content;
+  document.getElementById('modalKeyPoints').textContent = card.key_points;
+  document.getElementById('modalCounter').textContent = `${index + 1} / ${filteredCards.length}`;
+  document.getElementById('prevCard').disabled = index === 0;
+  document.getElementById('nextCard').disabled = index === filteredCards.length - 1;
+  document.getElementById('modal').classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal(e) {
+  if (e && e.target !== document.getElementById('modal')) return;
+  document.getElementById('modal').classList.add('hidden');
+  document.body.style.overflow = '';
+  modalIndex = -1;
+}
+
+function navCard(dir) {
+  const newIdx = modalIndex + dir;
+  if (newIdx < 0 || newIdx >= filteredCards.length) return;
+  openModal(newIdx);
+}
+
+document.addEventListener('keydown', e => {
+  if (modalIndex < 0) return;
+  if (e.key === 'Escape') closeModal();
+  if (e.key === 'ArrowLeft') navCard(-1);
+  if (e.key === 'ArrowRight') navCard(1);
+});
+</script>
+</body>
+</html>
